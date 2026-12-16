@@ -1,0 +1,217 @@
+// Data model: doc/02-data-model.md (9 tables).
+// Amount columns follow [source] + party + meaning (07 section 2.1);
+// every amount has a currency column next to it (07 section 2.2).
+// Constraints Prisma cannot express live in the migration SQL (07 section 6).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Channel {
+  WEBSITE
+  SHOPEE
+  LAZADA
+
+  @@map("channel")
+}
+
+enum ProductType {
+  DAILY_PACK
+  DATA_PACK
+
+  @@map("product_type")
+}
+
+enum OrderStatus {
+  PENDING
+  PROCESSING
+  COMPLETE
+  PARTIAL
+  FAILURE
+  VOID
+
+  @@map("order_status")
+}
+
+enum EsimStatus {
+  PENDING
+  BUYING
+  READY
+  COMPLETE
+  FAILURE
+  VOID
+
+  @@map("esim_status")
+}
+
+enum RefundStatus {
+  PENDING
+  ACCEPT
+  REJECT
+
+  @@map("refund_status")
+}
+
+/// 1 fromCurrency = rate toCurrency. Admin-editable; orders keep a snapshot.
+model ExchangeRate {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  fromCurrency String   @map("from_currency") @db.Char(3)
+  toCurrency   String   @map("to_currency") @db.Char(3)
+  rate         Decimal  @db.Decimal(18, 8)
+  updateTime   DateTime @default(now()) @updatedAt @map("update_time") @db.Timestamptz(3)
+
+  @@unique([fromCurrency, toCurrency])
+  @@map("exchange_rate")
+}
+
+/// One provider product (570 rows). dataGb NULL means unlimited.
+model Product {
+  id               String      @id @default(uuid(7)) @db.Uuid
+  code             String      @unique @db.VarChar(100)
+  name             String      @db.VarChar(200)
+  type             ProductType
+  destination      String      @db.VarChar(10)
+  dataGb           Int?        @map("data_gb")
+  days             Int
+  providerCost     Decimal     @map("provider_cost") @db.Decimal(14, 4)
+  providerCurrency String      @map("provider_currency") @db.Char(3)
+
+  variations Variation[]
+
+  @@map("product")
+}
+
+/// One product page on one channel.
+model Listing {
+  id              String  @id @default(uuid(7)) @db.Uuid
+  channel         Channel
+  name            String  @db.VarChar(255)
+  channelCurrency String  @map("channel_currency") @db.Char(3)
+  channelRef      String? @map("channel_ref") @db.VarChar(50)
+
+  variations Variation[]
+
+  @@unique([channel, name])
+  @@map("listing")
+}
+
+/// One option of a listing; maps to exactly one product.
+/// Both buyer prices are in Listing.channelCurrency.
+model Variation {
+  id                String   @id @default(uuid(7)) @db.Uuid
+  listingId         String   @map("listing_id") @db.Uuid
+  productId         String   @map("product_id") @db.Uuid
+  manualBuyerPrice  Decimal? @map("manual_buyer_price") @db.Decimal(14, 4)
+  channelRef        String?  @map("channel_ref") @db.VarChar(50)
+  channelBuyerPrice Decimal? @map("channel_buyer_price") @db.Decimal(14, 4)
+
+  listing    Listing     @relation(fields: [listingId], references: [id])
+  product    Product     @relation(fields: [productId], references: [id])
+  orderItems OrderItem[]
+
+  @@unique([listingId, productId])
+  @@index([productId])
+  @@map("variation")
+}
+
+/// exchangeRate: 1 providerCurrency = exchangeRate channelCurrency, at order time.
+model Order {
+  id               String      @id @default(uuid(7)) @db.Uuid
+  channel          Channel
+  channelRef       String      @map("channel_ref") @db.VarChar(80)
+  requestHash      String?     @map("request_hash") @db.Char(64)
+  status           OrderStatus
+  failureReason    String?     @map("failure_reason") @db.VarChar(255)
+  email            String?     @db.VarChar(255)
+  channelCurrency  String      @map("channel_currency") @db.Char(3)
+  buyerTotal       Decimal     @map("buyer_total") @db.Decimal(14, 4)
+  channelPayout    Decimal?    @map("channel_payout") @db.Decimal(14, 4)
+  providerCurrency String      @map("provider_currency") @db.Char(3)
+  exchangeRate     Decimal     @map("exchange_rate") @db.Decimal(18, 8)
+  orderTime        DateTime    @map("order_time") @db.Timestamptz(3)
+  /// When the order was shipped on its channel (Shopee ship_order), or the channel refused to ship it (logged, not sent again).
+  /// null = not shipped yet: not done, a temporary failure the sweep sends again, or a channel that ships nothing (website, Lazada)
+  channelShipTime  DateTime?   @map("channel_ship_time") @db.Timestamptz(3)
+
+  items   OrderItem[]
+  refunds Refund[]
+
+  @@unique([channel, channelRef])
+  @@index([orderTime])
+  @@map("order")
+}
+
+/// buyerPrice in Order.channelCurrency, providerCost in Order.providerCurrency.
+model OrderItem {
+  id           String  @id @default(uuid(7)) @db.Uuid
+  orderId      String  @map("order_id") @db.Uuid
+  channelRef   String  @map("channel_ref") @db.VarChar(80)
+  variationId  String  @map("variation_id") @db.Uuid
+  quantity     Int
+  buyerPrice   Decimal @map("buyer_price") @db.Decimal(14, 4)
+  providerCost Decimal @map("provider_cost") @db.Decimal(14, 4)
+
+  order     Order     @relation(fields: [orderId], references: [id])
+  variation Variation @relation(fields: [variationId], references: [id])
+  esims     Esim[]
+
+  @@unique([orderId, channelRef])
+  @@index([variationId])
+  @@map("order_item")
+}
+
+/// One row per eSIM. Its id is sent to the provider as channelOrderNo.
+model Esim {
+  id            String     @id @default(uuid(7)) @db.Uuid
+  orderItemId   String     @map("order_item_id") @db.Uuid
+  seq           Int
+  status        EsimStatus
+  providerKey   String     @unique @map("provider_key") @db.VarChar(64)
+  providerRef   String?    @unique @map("provider_ref") @db.VarChar(40)
+  qrCode        String?    @map("qr_code")
+  failureReason String?    @map("failure_reason") @db.VarChar(40)
+  updateTime    DateTime   @default(now()) @updatedAt @map("update_time") @db.Timestamptz(3)
+
+  orderItem   OrderItem    @relation(fields: [orderItemId], references: [id])
+  refundItems RefundItem[]
+
+  @@unique([orderItemId, seq])
+  @@index([status, updateTime])
+  @@map("esim")
+}
+
+model Refund {
+  id         String       @id @default(uuid(7)) @db.Uuid
+  orderId    String       @map("order_id") @db.Uuid
+  channelRef String       @map("channel_ref") @db.VarChar(80)
+  status     RefundStatus
+
+  order Order        @relation(fields: [orderId], references: [id])
+  items RefundItem[]
+
+  @@unique([orderId, channelRef])
+  @@map("refund")
+}
+
+/// buyerRefund in Order.channelCurrency; providerRefund in Order.providerCurrency,
+/// NULL = not keyed in yet, 0 = provider refunds nothing.
+model RefundItem {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  refundId       String   @map("refund_id") @db.Uuid
+  esimId         String   @map("esim_id") @db.Uuid
+  active         Boolean
+  buyerRefund    Decimal  @map("buyer_refund") @db.Decimal(14, 4)
+  providerRefund Decimal? @map("provider_refund") @db.Decimal(14, 4)
+
+  refund Refund @relation(fields: [refundId], references: [id])
+  esim   Esim   @relation(fields: [esimId], references: [id])
+
+  @@unique([refundId, esimId])
+  @@index([esimId])
+  @@map("refund_item")
+}
