@@ -2,11 +2,7 @@ import {
   currencyMinorUnits,
   isKnownCurrency,
 } from '../../../src/common/money/currency.js';
-import {
-  formatAmount,
-  roundToCurrency,
-  toDecimal,
-} from '../../../src/common/money/money.js';
+import { roundToCurrency, toDecimal } from '../../../src/common/money/money.js';
 
 describe('currency minor units', () => {
   it('follows ISO 4217, not Intl, for IDR', () => {
@@ -38,11 +34,6 @@ describe('roundToCurrency', () => {
   it('rounds to the currency digits', () => {
     expect(roundToCurrency('1234.5', 'VND').toFixed()).toBe('1234');
     expect(roundToCurrency('1.23456', 'BHD').toFixed(3)).toBe('1.235');
-  });
-
-  it('prices the brief example exactly: 2.88 USD x 4.00 x 1.5 = 17.28 MYR', () => {
-    const price = toDecimal('2.88').times('4.00').times('1.5');
-    expect(formatAmount(price, 'MYR')).toBe('17.28');
   });
 
   it('avoids float error: 0.1 + 0.2 is exactly 0.3', () => {

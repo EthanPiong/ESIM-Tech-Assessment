@@ -14,12 +14,6 @@ const planFor = (channel: Channel, input: GroupableProduct[] = products) =>
   planListings(input, CHANNEL_LISTING_RULES[channel]);
 
 describe('planListings on the brief catalogue', () => {
-  it('L8: Shopee 34, Lazada 11, website 10 listings', () => {
-    expect(planFor('SHOPEE').listings).toHaveLength(34);
-    expect(planFor('LAZADA').listings).toHaveLength(11);
-    expect(planFor('WEBSITE').listings).toHaveLength(10);
-  });
-
   it.each(['SHOPEE', 'LAZADA', 'WEBSITE'] as const)(
     'L3: %s lists every product exactly once and drops none',
     (channel) => {

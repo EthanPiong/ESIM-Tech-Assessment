@@ -71,11 +71,11 @@ describe('isUnlimitedTier', () => {
 
 describe('providerProductSchema', () => {
   it.each([
-    [{ ...dayPass, netPrice: '-1.00' }, 'netPrice must be a positive decimal'],
-    [{ ...dayPass, netPrice: '0' }, 'netPrice must be greater than 0'],
-    [{ ...dayPass, productType: 'DATA_PACK' }, 'a data plan needs dataTotal'],
-    [{ ...dayPass, countryCodeList: ['hk'] }, 'must be ISO 3166 codes'],
-  ])('rejects a bad row', (record, message) => {
+    ['netPrice must be a positive decimal', { ...dayPass, netPrice: '-1.00' }],
+    ['netPrice must be greater than 0', { ...dayPass, netPrice: '0' }],
+    ['a data plan needs dataTotal', { ...dayPass, productType: 'DATA_PACK' }],
+    ['must be ISO 3166 codes', { ...dayPass, countryCodeList: ['hk'] }],
+  ])('rejects a bad row: %s', (message, record) => {
     const result = providerProductSchema.safeParse(record);
     expect(result.success).toBe(false);
     expect(JSON.stringify(result.error?.issues)).toContain(message);

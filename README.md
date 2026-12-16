@@ -28,7 +28,7 @@ cp .env.example .env       # every key is validated at startup
 npm run db:up              # PostgreSQL on localhost:5433 (databases esim and esim_test)
 npm run db:migrate         # prisma migrate deploy
 npm run seed               # exchange rate 1 USD = 4.00 MYR, 570 products, listings on all channels
-npm test                   # all 380 tests
+npm test                   # all 378 tests
 npm start                  # http://localhost:3000
 ```
 
@@ -228,7 +228,7 @@ The **admin API** (header `x-admin-key`):
 
 ## 5. Tests
 
-`npm test` runs 45 files and 380 tests in four Vitest projects:
+`npm test` runs 45 files and 378 tests in four Vitest projects:
 
 | Project | Where | What |
 |---|---|---|
