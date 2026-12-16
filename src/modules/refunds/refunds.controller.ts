@@ -14,8 +14,8 @@ import { WEBSITE_CHANNEL } from '../channels/website/website-channel.js';
 import {
   providerRefundSchema,
   websiteRefundSchema,
-  type ProviderRefundRequest,
-  type WebsiteRefundRequest,
+  type ProviderRefundDto,
+  type WebsiteRefundDto,
 } from './dto/refund.dto.js';
 import { RefundsService } from './refunds.service.js';
 
@@ -31,7 +31,7 @@ export class RefundsController {
   @UseGuards(AdminKeyGuard)
   async refundWebsiteOrder(
     @Param('orderRef') orderRef: string,
-    @Body({ schema: websiteRefundSchema }) body: WebsiteRefundRequest,
+    @Body({ schema: websiteRefundSchema }) body: WebsiteRefundDto,
   ) {
     return this.refunds.record(WEBSITE_CHANNEL, {
       channelRef: body.refundRef,
@@ -58,7 +58,7 @@ export class RefundsController {
   @HttpCode(204)
   async setProviderRefund(
     @Param('id', ParseUUIDPipe) refundItemId: string,
-    @Body({ schema: providerRefundSchema }) body: ProviderRefundRequest,
+    @Body({ schema: providerRefundSchema }) body: ProviderRefundDto,
   ): Promise<void> {
     await this.refunds.setProviderRefund(refundItemId, body.providerRefund);
   }

@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import {
   websiteOrderSchema,
-  type WebsiteOrderRequest,
+  type WebsiteOrderDto,
 } from './dto/website-order.dto.js';
 import { WebsiteOrderService } from './website-order.service.js';
 
@@ -23,7 +23,7 @@ export class OrdersController {
   }
 
   @Post('orders')
-  async place(@Body({ schema: websiteOrderSchema }) body: WebsiteOrderRequest) {
+  async place(@Body({ schema: websiteOrderSchema }) body: WebsiteOrderDto) {
     const result = await this.website.place(body);
     return {
       orderId: result.orderId,

@@ -7,7 +7,10 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { AdminKeyGuard } from '../../common/guards/admin-key.guard.js';
-import { reportQuerySchema, type ReportQuery } from './dto/report-query.dto.js';
+import {
+  reportQuerySchema,
+  type ReportQueryDto,
+} from './dto/report-query.dto.js';
 import { ProfitService } from './profit.service.js';
 
 /** Internal numbers: admin only */
@@ -23,7 +26,7 @@ export class ProfitController {
 
   /** from and to are shop days in REPORT_TIME_ZONE, both inclusive */
   @Get('reports/profit')
-  report(@Query({ schema: reportQuerySchema }) query: ReportQuery) {
+  report(@Query({ schema: reportQuerySchema }) query: ReportQueryDto) {
     return this.profits.report(query.from, query.to);
   }
 }

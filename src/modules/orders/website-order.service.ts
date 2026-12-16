@@ -10,7 +10,7 @@ import { toDecimal } from '../../common/money/money.js';
 import type { Env } from '../../config/env.schema.js';
 import { WEBSITE_CHANNEL } from '../channels/website/website-channel.js';
 import { PricingService } from '../pricing/pricing.service.js';
-import type { WebsiteOrderRequest } from './dto/website-order.dto.js';
+import type { WebsiteOrderDto } from './dto/website-order.dto.js';
 import { OrderIntakeService } from './order-intake.service.js';
 import { toOrderResponse } from './helpers/order-response.js';
 import { OrdersRepository } from './orders.repository.js';
@@ -37,7 +37,7 @@ export class WebsiteOrderService {
    * The requestId is the order's channelRef: clicking "pay" three times makes
    * one order (O3). The same requestId with other items or email is 409.
    */
-  async place(request: WebsiteOrderRequest): Promise<IntakeResult> {
+  async place(request: WebsiteOrderDto): Promise<IntakeResult> {
     if (
       !hasValidRequestId(
         request.requestId,
@@ -108,7 +108,7 @@ export class WebsiteOrderService {
 }
 
 /** The same variation twice is one line, so the hash does not depend on order */
-function mergeLines(items: WebsiteOrderRequest['items']) {
+function mergeLines(items: WebsiteOrderDto['items']) {
   const quantities = new Map<string, number>();
   for (const item of items) {
     quantities.set(

@@ -1,3 +1,4 @@
+import request from 'supertest';
 import { ChannelPollService } from '../src/modules/channel-events/channel-poll.service.js';
 import {
   addLazadaOrder,
@@ -64,6 +65,25 @@ describe('order intake', () => {
       ]);
       expect(await test.prisma.order.count()).toBe(1);
       expect(test.provider.createCalls).toHaveLength(1);
+    });
+
+    it('an order line with a field the API does not know is 400, and no order is made', async () => {
+      const requestId = await newRequestId(test);
+      await request(test.app.getHttpServer())
+        .post('/orders')
+        .send({
+          requestId,
+          email: 'buyer@example.com',
+          items: [
+            {
+              variationRef: website[0].variationRef,
+              quantity: 1,
+              price: '0.01',
+            },
+          ],
+        })
+        .expect(400);
+      expect(await test.prisma.order.count()).toBe(0);
     });
 
     it('the same requestId with other content is 409', async () => {

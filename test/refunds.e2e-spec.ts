@@ -490,6 +490,23 @@ describe('refunds and profit', () => {
     }
   });
 
+  it('R6 a website refund that names one eSIM twice is refused', async () => {
+    const placed = await orders.placeOrder('WEBSITE', 1);
+    const [esim] = await esimsOfOrder(test, placed.orderId);
+    await request(server())
+      .post(`/orders/${placed.orderRef}/refunds`)
+      .set('x-admin-key', ADMIN_KEY)
+      .send({
+        refundRef: 'RF-R6-TWICE',
+        items: [
+          { esimId: esim.id, buyerRefund: '1.00' },
+          { esimId: esim.id, buyerRefund: '1.00' },
+        ],
+      })
+      .expect(400);
+    expect(await test.prisma.refund.count()).toBe(0);
+  });
+
   it('R6 the same refund twice is one refund; a second refund of a refunded eSIM is refused', async () => {
     const placed = await orders.placeOrder('SHOPEE', 1);
     const refundRef = await orders.refundFirstEsim(placed, '17.28');

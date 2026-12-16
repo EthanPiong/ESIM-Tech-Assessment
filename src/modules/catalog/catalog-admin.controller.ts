@@ -13,9 +13,9 @@ import {
   listingsQuerySchema,
   exchangeRateSchema,
   manualPriceSchema,
-  type ListingsQuery,
-  type ExchangeRateRequest,
-  type ManualPriceRequest,
+  type ListingsQueryDto,
+  type ExchangeRateDto,
+  type ManualPriceDto,
 } from './dto/catalog-admin.dto.js';
 import { ListingService } from './listing.service.js';
 import { PriceAdminService } from './price-admin.service.js';
@@ -30,14 +30,16 @@ export class CatalogAdminController {
 
   /** The channel's listings with their checks, discarded products and problems */
   @Get('listings')
-  listListings(@Query({ schema: listingsQuerySchema }) query: ListingsQuery) {
+  listListings(
+    @Query({ schema: listingsQuerySchema }) query: ListingsQueryDto,
+  ) {
     return this.listings.report(query.channel);
   }
 
   @Put('variations/:id/price')
   setPrice(
     @Param('id', ParseUUIDPipe) variationId: string,
-    @Body({ schema: manualPriceSchema }) body: ManualPriceRequest,
+    @Body({ schema: manualPriceSchema }) body: ManualPriceDto,
   ) {
     return this.prices.setManualPrice(
       variationId,
@@ -52,7 +54,7 @@ export class CatalogAdminController {
   }
 
   @Put('exchange-rates')
-  setRate(@Body({ schema: exchangeRateSchema }) body: ExchangeRateRequest) {
+  setRate(@Body({ schema: exchangeRateSchema }) body: ExchangeRateDto) {
     return this.prices.setRate(body.fromCurrency, body.toCurrency, body.rate);
   }
 }

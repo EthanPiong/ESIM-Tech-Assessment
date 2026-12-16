@@ -586,6 +586,34 @@ describe('prices: admin changes and price sync', () => {
     await listings('').expect(400);
   });
 
+  it('refuses fields the API does not know, and a warning code named twice', async () => {
+    await request(server())
+      .put('/admin/exchange-rates')
+      .set('x-admin-key', ADMIN_KEY)
+      .send({
+        fromCurrency: 'USD',
+        toCurrency: 'MYR',
+        rate: '4.00',
+        unexpected: 'x',
+      })
+      .expect(400);
+    // The same body without the unknown field is fine: the 400 came from that field
+    await request(server())
+      .put('/admin/exchange-rates')
+      .set('x-admin-key', ADMIN_KEY)
+      .send({ fromCurrency: 'USD', toCurrency: 'MYR', rate: '4.00' })
+      .expect(200);
+    await request(server())
+      .get('/admin/listings?channel=WEBSITE&unexpected=1')
+      .set('x-admin-key', ADMIN_KEY)
+      .expect(400);
+    const { priced } = await shopeeListing();
+    await setPrice(priced[1].id, null, [
+      'PRICE_INVERSION',
+      'PRICE_INVERSION',
+    ]).expect(400);
+  });
+
   it('rejects unknown currencies and needs the admin key', async () => {
     await request(server())
       .put('/admin/exchange-rates')

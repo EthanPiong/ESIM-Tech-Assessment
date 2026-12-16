@@ -28,7 +28,7 @@ cp .env.example .env       # every key is validated at startup
 npm run db:up              # PostgreSQL on localhost:5433 (databases esim and esim_test)
 npm run db:migrate         # prisma migrate deploy
 npm run seed               # exchange rate 1 USD = 4.00 MYR, 570 products, listings on all channels
-npm test                   # all 377 tests
+npm test                   # all 380 tests
 npm start                  # http://localhost:3000
 ```
 
@@ -54,7 +54,7 @@ There is no UI: the brief calls it optional, so the flows are shown through the 
 |---|---|
 | **TypeScript + NestJS 12** (with `NodeAdapter`) | Everything the design needs has a standard NestJS form, so the code follows patterns a reviewer already knows: <br>• channel adapters are custom providers;<br>• the three sync jobs use `@nestjs/schedule`;<br>• config is validated by `@nestjs/config`, and the app refuses to start on a bad value;<br>• webhook signatures are checked on the raw body (`rawBody: true`). |
 | **PostgreSQL 16** via **Prisma 7** (`@prisma/adapter-pg`) | Prisma was required. PostgreSQL gives:<br>• true fixed-point `numeric` for money;<br>• partial unique indexes (one active refund per eSIM);<br>• native enums;<br>• advisory locks, so only one instance runs each job;<br>• real concurrency, so the race tests mean something. |
-| **Zod 4** | One validator for env vars, request bodies and catalogue rows. NestJS's `StandardSchemaValidationPipe` uses it directly. Amounts arrive as decimal strings, and Zod checks them without class-transformer tricks. |
+| **Zod 4** | One validator for env vars, request bodies and catalogue rows. NestJS's `StandardSchemaValidationPipe` uses it directly. Amounts arrive as decimal strings, and Zod checks them without class-transformer tricks. Request DTOs are strict objects: an unknown field is a 400, the same as `forbidNonWhitelisted` in class-validator. |
 | **Prisma.Decimal** | All money maths is decimal, never JS floats. Rounding is HALF_EVEN, done once at the last step. |
 | **pino** | Wrapped as a NestJS `LoggerService`. It writes JSON lines to `logs/app.YYYY-MM-DD.N.log`, kept for 14 days. Every line carries the `requestId`, and the `orderId` / `esimId` once known, so `grep <orderId> logs/*.log` shows the whole story of an order. |
 | **Vitest** | Fast. Projects split pure unit tests from tests that hit the database. |
@@ -228,7 +228,7 @@ The **admin API** (header `x-admin-key`):
 
 ## 5. Tests
 
-`npm test` runs 45 files and 377 tests in four Vitest projects:
+`npm test` runs 45 files and 380 tests in four Vitest projects:
 
 | Project | Where | What |
 |---|---|---|
