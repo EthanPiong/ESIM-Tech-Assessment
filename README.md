@@ -38,16 +38,16 @@ The first five rows follow the brief's "How we review" list, in its order.
 
 | Brief: how we review | Code | Docs | Tests |
 |---|---|---|---|
-| 1. Listing grouping and its reasoning | `src/modules/catalog/grouping/` (planner, rectangle partition, checker) | §3, [`doc/07`](doc/07-listing-grouping.md), [`LISTINGS.md`](LISTINGS.md) (output) | `test/unit/catalog/listing-*.spec.ts`, `test/unit/catalog/rectangle-partition.spec.ts`, `test/db/listings.db-spec.ts` |
-| 2. Data model | `prisma/schema.prisma`, `prisma/migrations/` | §2, [`doc/02-data-model.md`](doc/02-data-model.md), [`doc/02-erd.html`](doc/02-erd.html) | `test/db/constraints.db-spec.ts` |
-| 3. Orders, idempotency and refunds | `src/modules/orders/`, `src/modules/esim/`, `src/modules/refunds/` | §6, §7, [`doc/01-project.md`](doc/01-project.md), [`doc/03-data-correctness.md`](doc/03-data-correctness.md) | §5 "Key tests"; `test/orders.e2e-spec.ts`, `test/esim.e2e-spec.ts`, `test/refunds.e2e-spec.ts`, `test/scenarios/` |
-| 4. Code clarity and tests | §1 (folder layout and its rules) | §5 (four test layers) | `test/rules/architecture.spec.ts` (layering checked by a test) |
+| 1. Listing grouping and its reasoning | `src/modules/catalog/grouping/` (planner, rectangle partition, checker) | [3. Listing grouping](#3-listing-grouping)<br><br>[doc/07 Listing grouping](doc/07-listing-grouping.md)<br><br>[LISTINGS.md](LISTINGS.md) (output) | `test/unit/catalog/listing-*.spec.ts`, `test/unit/catalog/rectangle-partition.spec.ts`, `test/db/listings.db-spec.ts` |
+| 2. Data model | `prisma/schema.prisma`, `prisma/migrations/` | [2. Database structure](#2-database-structure)<br><br>[doc/02 Data model](doc/02-data-model.md)<br><br>[doc/02 ER diagram](doc/02-erd.html) | `test/db/constraints.db-spec.ts` |
+| 3. Orders, idempotency and refunds | `src/modules/orders/`, `src/modules/esim/`, `src/modules/refunds/` | [6. Order intake](#6-order-intake-push-vs-poll)<br><br>[7. Provider integration](#7-provider-integration)<br><br>[doc/01 Project guide](doc/01-project.md)<br><br>[doc/03 Data correctness](doc/03-data-correctness.md) | [5. Tests › Key tests](#key-tests); `test/orders.e2e-spec.ts`, `test/esim.e2e-spec.ts`, `test/refunds.e2e-spec.ts`, `test/scenarios/` |
+| 4. Code clarity and tests | [1. Framework, database and libraries](#1-framework-database-and-libraries) (folder layout and its rules) | [5. Tests](#5-tests) (four test layers) | `test/rules/architecture.spec.ts` (layering checked by a test) |
 | 5. README | this file; [`doc/01-project.md`](doc/01-project.md) is the guide to the code | | |
-| Price sync and checks | `src/modules/pricing/`, `src/modules/catalog/grouping/price-warnings.ts` | §6 | `test/pricing.e2e-spec.ts` |
-| Profit | `src/modules/profit/helpers/profit-calculator.ts` | §8 | `test/unit/profit/profit-calculator.spec.ts` |
-| Platform rules | `src/modules/channels/constants/channel-rules.ts` | [`doc/05`](doc/05-shopee-official-rules.md) (Shopee), [`doc/06`](doc/06-lazada-official-rules.md) (Lazada), with screenshots and sources | §5 |
+| Price sync and checks | `src/modules/pricing/`, `src/modules/catalog/grouping/price-warnings.ts` | [6. Order intake › Price changes](#price-changes-to-shopee-and-lazada)<br><br>[6. Order intake › Checks on a price](#checks-on-a-price) | `test/pricing.e2e-spec.ts` |
+| Profit | `src/modules/profit/helpers/profit-calculator.ts` | [8. Profit](#8-profit) | `test/unit/profit/profit-calculator.spec.ts` |
+| Platform rules | `src/modules/channels/constants/channel-rules.ts` | [doc/05 Shopee rules](doc/05-shopee-official-rules.md)<br><br>[doc/06 Lazada rules](doc/06-lazada-official-rules.md)<br><br>(with screenshots and sources) | [5. Tests › Key tests](#key-tests) |
 
-There is no UI: the brief calls it optional, so the flows are shown through the API, the seed and the scenario tests (§5). The brief itself is in [`question/`](question/README.md). The project guide is [`doc/01-project.md`](doc/01-project.md).
+There is no UI: the brief calls it optional, so the flows are shown through the API, the seed and the scenario tests ([5. Tests › Scenario walkthroughs](#scenario-walkthroughs)). The brief itself is in [`question/`](question/README.md). The project guide is [`doc/01-project.md`](doc/01-project.md).
 
 ---
 
@@ -144,7 +144,7 @@ erDiagram
   - Column names never contain a currency. Each amount has a currency column (`Product.providerCurrency`, `Listing.channelCurrency`, `Order.channelCurrency` / `providerCurrency`).
   - The order keeps the `exchangeRate` it was placed with, so changing a rate never changes old orders.
   - `test/rules/schema-rules.spec.ts` checks every money column against a written map of where its currency lives.
-- **Names say whose amount it is** (doc/02 §2.1):
+- **Names say whose amount it is** ([doc/02 › 2.1 Amount columns](doc/02-data-model.md#21-amount-columns-source--party--meaning)):
   - `buyerPrice`, `buyerTotal` and `buyerRefund` are amounts the buyer pays or gets back;
   - `providerCost` and `providerRefund` are what the provider charges or credits;
   - `channelPayout` is what the platform settles to us;
@@ -161,7 +161,7 @@ erDiagram
 |---|---|---|---|---|---|
 | Website | 10 | 570 | 0 | 79.78× | none |
 | Shopee MY | 34 | 570 | 0 | 6.95× | ≤ 2 tiers, ≤ 50 SKUs, ratio ≤ 7.00× |
-| Lazada MY | 11 | 570 | 0 | 79.78× | ≤ 2 tiers, ≤ 60 SKUs; no ratio limit (see §10) |
+| Lazada MY | 11 | 570 | 0 | 79.78× | ≤ 2 tiers, ≤ 60 SKUs; no ratio limit (see [10. Key assumptions and trade-offs](#10-key-assumptions-and-trade-offs)) |
 
 - **Unit:** destination × type, as the brief asks. Each unit is a grid: data tier × days for day passes, days × data for data plans.
 - **Cut:** each grid is split into full rectangles of contiguous ranges (`rectangle-partition.ts`, exact dynamic programming). Contiguous ranges keep names readable, such as "China Daily 1GB/2GB/3GB, 5–9 Days".
@@ -170,7 +170,7 @@ erDiagram
 - **Checker:** `listing-checker.ts` re-reads listings and prices from the database, and checks that no product is listed twice on one channel.
 - The seed reads the provider's JSON. The CSV holds the same 570 rows, checked in [doc/04](doc/04-data-validation.md).
 
-**Data findings and how we handle them** (full evidence in [doc/04 §3](doc/04-data-validation.md)):
+**Data findings and how we handle them** (full evidence in [doc/04 › 3. Anomalies and traps](doc/04-data-validation.md#3-anomalies-and-traps)):
 
 | Finding in the provider data | How we handle it | Why | Proof |
 |---|---|---|---|
@@ -179,7 +179,7 @@ erDiagram
 | Hong Kong & Macau is two country codes (`HK`, `MO`) and has 120 day passes | One destination, `HK-MO`. Its 4 × 30 grid goes through the planner | The data treats it as one destination. Splitting it would double the SKUs to 240 and duplicate their IDs | C1; `listing-planner.spec` "keeps HK-MO 100GB/Day with 3GB on Shopee only…" |
 | `productCode` has no fixed shape (day count, type marker and operator codes sit in different places) | Never parsed. Attributes come from `productType`, `usagePeriod`, `highSpeed` and `dataTotal` | The format is undocumented. Parsing it would fail silently when it changes | C6 |
 | Day and data options are not a regular sequence (China 1–10, 12, 15, 20, 25, 30; data plans 1, 3, 5, 10, 20, 30, 50GB) | The checks compare only the options that exist. Nothing assumes equal steps | Adding 1 to a day count, or assuming equal steps, gives wrong answers | L11; L4 |
-| `validityPeriod` is 60 on every product | Not read. The plan length is `usagePeriod`. The activation window is not shown to buyers yet (§12) | 60 is the time to activate after purchase, not the plan length | No test: the field is unused. Tracked in §12 |
+| `validityPeriod` is 60 on every product | Not read. The plan length is `usagePeriod`. The activation window is not shown to buyers yet ([12. Limitations and next steps](#12-limitations-and-next-steps)) | 60 is the time to activate after purchase, not the plan length | No test: the field is unused. Tracked in [12. Limitations and next steps](#12-limitations-and-next-steps) |
 | Rounding must match the channel's 7× rule | Rounded once, at the end, with HALF_EVEN. The 7× check uses that same saved price | A check on an unrounded price could pass a price the channel then refuses | `buyer-price.spec` "rounds once at the end with HALF_EVEN"; P3 |
 | Bad rows in the file (zero price, missing data field, duplicate code) | Each row is judged alone. A bad row is rejected with its reason and row number, and the others are stored | One bad row should not stop the other 569 | C8 |
 
@@ -270,9 +270,9 @@ Each brief requirement and the test that proves it. The full list is in the test
 
 **Push first, with a low-frequency pull as backup.** No party guarantees delivery forever:
 
-- the provider resends its webhook for at most 2 hours (provider-api §7.1);
-- Shopee retries 3 times over about 3 hours (doc/05 §5.10);
-- Lazada retries at most 12 times, every 30 minutes, and stops when authorization lapses (doc/06 §4.4, §4.8).
+- the provider resends its webhook for at most 2 hours ([provider-api › 7.1 Rules](question/provider-api.md#71-rules));
+- Shopee retries 3 times over about 3 hours ([doc/05](doc/05-shopee-official-rules.md) row 5.10);
+- Lazada retries at most 12 times, every 30 minutes, and stops when authorization lapses ([doc/06](doc/06-lazada-official-rules.md) rows 4.4 and 4.8).
 
 So a backup is needed, sized to each party's rules:
 
@@ -328,7 +328,7 @@ Refunds and orders have no warnings, only rules, because there the numbers come 
   - A timeout or a lost answer is retried with the **same** key, so the provider never sells twice. `subCode 5000` means "still processing" and keeps the eSIM in BUYING.
   - Only after a definite failure (for example 5044, no stock) does the retry use a **new** key.
   - `4010` (low balance) **pauses all purchases**: only the balance is checked each round, and the pause and the resume are each logged once (an alert channel such as Slack is a next step). Purchases resume in order-time order, skipping eSIMs whose buyer has since asked for a refund.
-- **Webhook signature.** `md5(secret + sorted key-value pairs + secret)`, as documented, with `sign` and empty values removed and objects flattened to dot paths. The doc does not define how arrays are flattened (§7.5). **Our rule** treats the array index as one more path segment (`data.0.iccid`). It extends the documented object rule by one step and loses no information. A wrong signature answers a non-`0000` code and changes nothing. A valid event for an unknown eSIM answers `0000` and is logged, so the provider stops resending.
+- **Webhook signature.** `md5(secret + sorted key-value pairs + secret)`, as documented, with `sign` and empty values removed and objects flattened to dot paths. The doc does not define how arrays are flattened ([provider-api › 7.5 Signature](question/provider-api.md#75-signature)). **Our rule** treats the array index as one more path segment (`data.0.iccid`). It extends the documented object rule by one step and loses no information. A wrong signature answers a non-`0000` code and changes nothing. A valid event for an unknown eSIM answers `0000` and is logged, so the provider stops resending.
 - **We never pass `email` to `order/create`.** If the provider emailed the QR code itself, we could not stop delivery of an eSIM that gets refunded in the meantime. Delivery is ours: the website (email stub), Shopee `ship_order` and Lazada `DeliverDigital`. Each runs only on the conditional `READY → COMPLETE` update, which never succeeds while a refund is active.
 - **Event types:** `eventType 1` (issue result) is handled. Types 4 and 5 are acknowledged and ignored, as the brief only asks for type 1.
 
