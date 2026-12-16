@@ -34,15 +34,18 @@ npm start                  # http://localhost:3000
 
 ### Where to look first
 
-| Area | Code | Docs | Tests |
+The first five rows follow the brief's "How we review" list, in its order.
+
+| Brief: how we review | Code | Docs | Tests |
 |---|---|---|---|
-| Listing grouping | `src/modules/catalog/grouping/` (planner, rectangle partition, checker) | [`LISTINGS.md`](LISTINGS.md) (output), [`doc/07`](doc/07-listing-grouping.md), §3 | `test/unit/catalog/listing-*.spec.ts`, `test/unit/catalog/rectangle-partition.spec.ts`, `test/db/listings.db-spec.ts` |
-| Data model | `prisma/schema.prisma`, `prisma/migrations/` | §2, [`doc/02-data-model.md`](doc/02-data-model.md), [`doc/02-erd.html`](doc/02-erd.html) | `test/db/constraints.db-spec.ts` |
-| Orders, idempotency, refunds | `src/modules/orders/`, `src/modules/esim/`, `src/modules/refunds/` | §6, [`doc/01-project.md`](doc/01-project.md) | `test/orders.e2e-spec.ts`, `test/esim.e2e-spec.ts`, `test/refunds.e2e-spec.ts`, `test/scenarios/` |
+| 1. Listing grouping and its reasoning | `src/modules/catalog/grouping/` (planner, rectangle partition, checker) | §3, [`doc/07`](doc/07-listing-grouping.md), [`LISTINGS.md`](LISTINGS.md) (output) | `test/unit/catalog/listing-*.spec.ts`, `test/unit/catalog/rectangle-partition.spec.ts`, `test/db/listings.db-spec.ts` |
+| 2. Data model | `prisma/schema.prisma`, `prisma/migrations/` | §2, [`doc/02-data-model.md`](doc/02-data-model.md), [`doc/02-erd.html`](doc/02-erd.html) | `test/db/constraints.db-spec.ts` |
+| 3. Orders, idempotency and refunds | `src/modules/orders/`, `src/modules/esim/`, `src/modules/refunds/` | §6, §7, [`doc/01-project.md`](doc/01-project.md), [`doc/03-data-correctness.md`](doc/03-data-correctness.md) | §5 "Key tests"; `test/orders.e2e-spec.ts`, `test/esim.e2e-spec.ts`, `test/refunds.e2e-spec.ts`, `test/scenarios/` |
+| 4. Code clarity and tests | §1 (folder layout and its rules) | §5 (four test layers) | `test/rules/architecture.spec.ts` (layering checked by a test) |
+| 5. README | this file; [`doc/01-project.md`](doc/01-project.md) is the guide to the code | | |
 | Price sync and checks | `src/modules/pricing/`, `src/modules/catalog/grouping/price-warnings.ts` | §6 | `test/pricing.e2e-spec.ts` |
 | Profit | `src/modules/profit/helpers/profit-calculator.ts` | §8 | `test/unit/profit/profit-calculator.spec.ts` |
 | Platform rules | `src/modules/channels/constants/channel-rules.ts` | [`doc/05`](doc/05-shopee-official-rules.md) (Shopee), [`doc/06`](doc/06-lazada-official-rules.md) (Lazada), with screenshots and sources | §5 |
-| Correctness beyond the brief (double clicks, duplicates, money, input checks) | [`doc/03-data-correctness.md`](doc/03-data-correctness.md) | | the test named on each row |
 
 There is no UI: the brief calls it optional, so the flows are shown through the API, the seed and the scenario tests (§5). The brief itself is in [`question/`](question/README.md). The project guide is [`doc/01-project.md`](doc/01-project.md).
 
