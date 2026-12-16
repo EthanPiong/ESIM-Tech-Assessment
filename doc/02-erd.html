@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eSIM system database ER diagram</title>
+<meta name="claude:search" content="An interactive entity-relationship diagram of a minimal eSIM order system database: nine tables for exchange rates, products, listings, variations, orders, order items, eSIMs, refunds and refund items. Click a table to highlight its foreign keys and read, for every column, its type, constraint and the assignment requirement it serves. Crow's-foot notation on a blue engineering-datasheet layout.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b1020,#e6e9f5);--mute:light-dark(#5a6178,#8d94ad);
+--zone:light-dark(#eef2ff,#121831);--line:light-dark(#c7d0ee,#2a3358);--box:light-dark(#ffffff,#0f1426);
+--blue:#1240e0;--blue2:light-dark(#1240e0,#4f74ff);--acc:#ff5a1f;--edge:light-dark(#8a96c4,#4a5684)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font:12.5px "JetBrains Mono",ui-monospace,monospace}
+header{background:var(--blue);color:#fff;padding:18px 20px 16px}
+header .in,main,.notes{max-width:1600px;margin:0 auto}
+h1{font:600 clamp(26px,3.4vw,40px)/1.05 "Space Grotesk",sans-serif;margin:0 0 6px}
+header p{margin:0;opacity:.88;font-size:15px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px 20px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute);max-width:1600px;margin:0 auto}
+.bar svg{vertical-align:middle;color:var(--ink)}
+.bar .sp{flex:1}
+button{font:500 14px Inter,sans-serif;min-height:40px;min-width:40px;padding:0 12px;border:1px solid var(--line);background:var(--box);color:var(--ink);border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--blue2)}button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 420px;border-bottom:1px solid var(--line)}
+#wrap{height:calc(100vh - 150px);min-height:520px;overflow:auto;background:var(--zone);cursor:grab}
+#wrap.drag{cursor:grabbing}
+#erd{display:block}
+#side{border-left:1px solid var(--line);height:calc(100vh - 150px);min-height:520px;overflow:auto;padding:16px 18px 28px}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}#wrap{height:66vh}#side{height:auto;border-left:0;border-top:1px solid var(--line)}}
+#side h2{font:600 24px/1.1 "Space Grotesk",sans-serif;margin:2px 0 4px}
+#side h3{font:600 14px Inter,sans-serif;margin:18px 0 6px;color:var(--mute)}
+#side p{margin:4px 0 8px}
+.dom{display:inline-block;font-size:12px;font-weight:600;color:var(--blue2)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td:first-child code{font-weight:600;color:var(--ink);overflow-wrap:break-word}
+td .ty{display:block;font-size:11.5px;color:var(--mute);font-weight:400}
+.tag{display:inline-block;white-space:nowrap;font:600 11px Inter,sans-serif;padding:0 5px;border-radius:3px;margin:0 3px 2px 0;border:1px solid var(--line);color:var(--mute)}
+.tag.PK{background:var(--blue);color:#fff;border-color:var(--blue)}.tag.FK{color:var(--blue2);border-color:var(--blue2)}
+.tag.UK{color:var(--acc);border-color:var(--acc)}
+ul{margin:4px 0;padding-left:18px}li{margin:2px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:34px;font-size:13px;padding:0 9px}
+.grp{margin:10px 0 2px;font-size:12px;font-weight:600;color:var(--mute)}
+a.lk{color:var(--blue2);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.colbg{fill:var(--bg);opacity:.55}
+.coltl{font:600 13px "Space Grotesk",sans-serif;fill:var(--mute)}
+.bx rect.b{fill:var(--box);stroke:var(--line);stroke-width:1.2}
+.bx rect.h{fill:var(--blue)}
+.bx text{font:12px Inter,sans-serif;fill:var(--ink)}
+.bx text.hn{font:600 13px "Space Grotesk",sans-serif;fill:#fff}
+.bx text.hd{font:600 10.5px Inter,sans-serif;fill:#fff;opacity:.8}
+.bx text.k{font:600 10px Inter,sans-serif}
+.bx text.k.PK,.bx text.k.FK{fill:var(--blue2)}.bx text.k.UK{fill:var(--acc)}
+.bx text.ty{fill:var(--mute);font:11px "JetBrains Mono",monospace}
+.bx{cursor:pointer}
+.bx:hover rect.b{stroke:var(--blue2)}
+.e path{fill:none;stroke:var(--edge);stroke-width:1.4}
+svg.sel .bx{opacity:.22}svg.sel .e{opacity:.08}
+svg.sel .bx.on{opacity:1}svg.sel .e.on{opacity:1}
+svg.sel .e.on path{stroke:var(--acc);stroke-width:2.2}
+svg.sel .bx.me rect.h{fill:var(--acc)}
+svg.sel .bx.on rect.b{stroke:var(--acc)}
+.notes{padding:26px 20px 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px 40px}
+.notes h2{font:600 22px/1.15 "Space Grotesk",sans-serif;margin:0 0 10px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;margin-bottom:8px}
+.flow b{font:600 13px "Space Grotesk",sans-serif;background:var(--zone);border:1px solid var(--line);padding:5px 9px;border-radius:5px}
+.flow i{color:var(--mute);font-style:normal}
+.small{font-size:12.5px;color:var(--mute)}
+@media(max-width:600px){table{font-size:12.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:5.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.bx,.e{transition:opacity .15s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="in">
+<h1>eSIM order system · database ER diagram</h1>
+<p>9 tables: 8 business tables plus one exchange-rate table. Only the brief's 6 requirements are covered, and every column has a reason. Amounts are stored in their own currency, and amount columns are named "party + meaning" (buyerPrice, providerCost, buyerRefund, providerRefund); duplicates are stopped by unique keys and conditional updates.</p>
+</div></header>
+
+<div class="bar">
+<span><svg width="44" height="14" aria-hidden="true"><path d="M2 7H42M30 7L42 1M30 7L42 13M28 1V13" stroke="currentColor" fill="none" stroke-width="1.4"/></svg> many (the foreign-key side)</span>
+<span><svg width="44" height="14" aria-hidden="true"><path d="M2 7H42M34 1V13" stroke="currentColor" fill="none" stroke-width="1.4"/></svg> one</span>
+<span><span class="tag PK">PK</span><span class="tag FK">FK</span><span class="tag UK">UK</span>unique <span class="tag">null</span></span>
+<span class="sp"></span>
+<button id="zo" aria-label="Zoom out">−</button><button id="zi" aria-label="Zoom in">+</button><button id="zf">Fit width</button><button id="clr">Clear selection</button>
+</div>
+
+<main>
+<div id="wrap"><svg id="erd" role="img" aria-label="ER diagram of 9 tables: Product and Listing are joined by Variation; ExchangeRate holds rates alone; Order splits into OrderItem, then into one Esim row each; Refund points to exact Esims through RefundItem"></svg></div>
+<aside id="side" aria-live="polite"></aside>
+</main>
+
+<section class="notes">
+<div>
+<h2>How one order is stored</h2>
+<div class="flow"><b>Order</b><i>→</i><b>OrderItem</b><i>→ split by quantity</i><b>Esim</b><i>→ buying, issuing and delivery all happen on this row</i></div>
+<div class="flow"><b>Esim</b><i>PENDING → BUYING → READY → COMPLETE; failed FAILURE; void VOID</i></div>
+<div class="flow"><b>Refund</b><i>→</i><b>RefundItem</b><i>→ points to the exact</i><b>Esim</b></div>
+<p class="small">Variation options (data, days) are not stored again; they come from Product.dataGb and Product.days. Amount columns are named "party + meaning": those starting with buyer or channel use channelCurrency, those starting with provider use providerCurrency. Rates live in ExchangeRate, which an admin can change at any time; an order copies the rate into Order.exchangeRate.</p>
+</div>
+<div>
+<h2>What makes things happen "only once"</h2>
+<table class="stack"><thead><tr><th>Problem stopped</th><th>Constraint or method</th></tr></thead><tbody id="g"></tbody></table>
+</div>
+</section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DOM={A:'Catalogue',B:'Listings and prices',E:'Exchange rates',C:'Orders',D:'Refunds'};
+const ID=['id','uuid','PK','UUID v7 primary key'];
+const T=[
+{id:'Product',d:'A',c:0,desc:'Provider products, 570 rows. Variation options come from their attributes.',cols:[ID,
+['code','varchar(100)','UK','The productCode sent when ordering from the provider'],['name','varchar(200)','','Shown to the buyer in the order and delivery'],['type','ProductType','','Req. 1: group by type (DAILY_PACK / DATA_PACK)'],['destination','varchar(10)','','Req. 1: group by country, e.g. CN, HK-MO'],['dataGb','int','N','The "data" option; null means unlimited; ≥ 100 (Hong Kong & Macau 100GB) also goes in the unlimited tier'],['days','int','','The "days" option'],['providerCost','numeric(14,4)','','What the provider charges us for one; Req. 2: default price = this × rate × markup'],['providerCurrency','char(3)','','The provider\'s settlement currency, ISO 4217 code (USD)']]},
+{id:'Listing',d:'B',c:1,desc:'One product page on one channel.',cols:[ID,
+['channel','Channel','','Req. 1: grouping per channel'],['name','varchar(255)','','Page title; unique with channel, so a repeated seed keeps the id'],['channelCurrency','char(3)','','Channel currency, used by every buyer price of its variations (MYR today)'],['channelRef','varchar(50)','N','The platform product id (item_id), needed to push prices; empty for the website']],uq:['(channel, name)']},
+{id:'Variation',d:'B',c:1,desc:'One option of a listing, mapped to one provider product. Holds the manual price and the price the platform shows.',cols:[ID,
+['listingId','uuid','FK','→ Listing'],['productId','uuid','FK','→ Product: one product per variation'],['manualBuyerPrice','numeric(14,4)','N','Req. 2: a buyer price set by an admin; null uses the default rule'],['channelRef','varchar(50)','N','The platform SKU id (model_id / SkuId): price pushes, matching platform orders'],['channelBuyerPrice','numeric(14,4)','N','Req. 2: the buyer price the platform shows now; a push is needed when it differs from the current price']],uq:['(listingId, productId)']},
+{id:'ExchangeRate',d:'E',c:1,desc:'Exchange rates an admin can add or change at any time, without a restart. No foreign keys: an order copies the rate into Order.exchangeRate as a snapshot. Currency decimals are the ISO 4217 standard, a code constant, not stored.',cols:[ID,
+['fromCurrency','char(3)','','Provider currency, ISO 4217 code: only USD today'],['toCurrency','char(3)','','Channel currency, ISO 4217 code'],['rate','numeric(18,8)','','Req. 2: 1 fromCurrency = rate toCurrency (today 1 USD = 4.00 MYR)'],['updateTime','timestamptz','','When it was changed, shown on the admin page']],uq:['(fromCurrency, toCurrency)']},
+{id:'Order',d:'C',c:2,desc:'An order. The same order pushed twice, or many clicks on the website button, make one order.',cols:[ID,
+['channel','Channel','','Req. 3: three channels'],['channelRef','varchar(80)','','Platform order number; the requestId for the website'],['requestHash','char(64)','N','Website: the same requestId with other content → 409'],['status','OrderStatus','','Summarized from its eSIMs'],['failureReason','varchar(255)','N','One short failure reason; details in the logs'],['email','varchar(255)','N','Website only: where the QR code goes'],['channelCurrency','char(3)','','Channel currency: used by amounts starting with buyer or channel'],['buyerTotal','numeric(14,4)','','What the buyer paid in total; website revenue and the platform estimate'],['channelPayout','numeric(14,4)','N','Req. 5: what the platform settles to us; null means not settled yet'],['providerCurrency','char(3)','','Provider currency: used by amounts starting with provider'],['exchangeRate','numeric(18,8)','','Rate snapshot: 1 providerCurrency = ? channelCurrency'],['orderTime','timestamptz','','Req. 6: the report groups by day'],['channelShipTime','timestamptz','N','When the order was shipped on its channel (Shopee ship_order); null means not shipped yet']],uq:['(channel, channelRef)']},
+{id:'OrderItem',d:'C',c:2,desc:'An order item. One per unit on Lazada; one SKU × quantity on Shopee.',cols:[ID,
+['orderId','uuid','FK','→ Order'],['channelRef','varchar(80)','','Platform order item id; the line number for the website'],['variationId','uuid','FK','→ Variation: which variation was bought'],['quantity','int','','Req. 3: quantity can be more than 1'],['buyerPrice','numeric(14,4)','','Snapshot of what the buyer pays for one (channelCurrency); used to split partial refunds'],['providerCost','numeric(14,4)','','Snapshot of what we pay for one (providerCurrency); Req. 5']],uq:['(orderId, channelRef)']},
+{id:'Esim',d:'C',c:2,desc:'One row per eSIM. Buying from the provider, storing the QR code, delivery and voiding all happen on this row.',cols:[ID,
+['orderItemId','uuid','FK','→ OrderItem: the QR code is stored against its order item'],['seq','int','','Which eSIM of the item; splitting again adds none'],['status','EsimStatus','','PENDING → BUYING → READY → COMPLETE; FAILURE; VOID'],['providerKey','varchar(64)','UK','idempotencyKey: saved before the call, the same on a timeout retry, new after a definite failure'],['providerRef','varchar(40)','UK N','Provider order number: query the order, ask for a refund'],['qrCode','text','N','Req. 3: the LPA string; not returned once void'],['failureReason','varchar(40)','N','Failure code, e.g. 5044; decides between a retry and a person'],['updateTime','timestamptz','','Lets the sync job find eSIMs stuck in BUYING']],uq:['(orderItemId, seq)','providerKey','providerRef']},
+{id:'Refund',d:'D',c:3,desc:'One refund request, the same for all three channels.',cols:[ID,
+['orderId','uuid','FK','→ Order'],['channelRef','varchar(80)','','return_sn / reverse order id / made by us for the website'],['status','RefundStatus','','PENDING holds delivery; ACCEPT voids; REJECT resumes delivery']],uq:['(orderId, channelRef)']},
+{id:'RefundItem',d:'D',c:3,desc:'Which eSIM is refunded, how much goes back to the buyer, how much the provider credits back. Like OrderItem, it has a buyer and a provider amount.',cols:[ID,
+['refundId','uuid','FK','→ Refund'],['esimId','uuid','FK','→ Esim: Req. 4 partial refunds'],['active','boolean','','false when rejected; works with the partial unique index'],['buyerRefund','numeric(14,4)','','Req. 4: what this eSIM refunds to the buyer (channelCurrency)'],['providerRefund','numeric(14,4)','N','Req. 4: what the provider credits back for this eSIM (providerCurrency); null = not entered, 0 = nothing back']],uq:['(refundId, esimId)','Partial unique: (esimId) WHERE active, at most one active refund per eSIM']}
+];
+const R=[['Variation','listingId','Listing'],['Variation','productId','Product'],['OrderItem','orderId','Order'],['OrderItem','variationId','Variation'],['Esim','orderItemId','OrderItem'],['Refund','orderId','Order'],['RefundItem','refundId','Refund'],['RefundItem','esimId','Esim']];
+const G=[['A platform order pushed twice, or seen by both push and poll','Order (channel, channelRef)'],['Many clicks on the website button','Order (channel, channelRef = requestId)'],['Splitting an order again adds eSIMs','OrderItem (orderId, channelRef), Esim (orderItemId, seq)'],['A timeout retry buys twice','The same providerKey'],['Two processes order at once','PENDING → BUYING conditional update'],['A webhook twice delivers twice','READY → COMPLETE conditional update'],['The same refund pushed twice','Refund (orderId, channelRef)'],['The same eSIM refunded twice','RefundItem (esimId) WHERE active'],['A price change pushed twice','Only variations with channelBuyerPrice ≠ current price are pushed'],['Two rates for the same currency pair','ExchangeRate (fromCurrency, toCurrency)']];
+document.getElementById('g').innerHTML=G.map(r=>`<tr><td>${esc(r[0])}</td><td><code>${esc(r[1])}</code></td></tr>`).join('');
+
+const COLT=['Catalogue','Listings, prices and currency','Orders','Refunds'];
+const W=290,HH=30,RH=20,CW=360,X0=30,Y0=54,GAP=40;
+const by={};const colY=COLT.map(()=>Y0);
+for(const t of T){t.uq=t.uq||[];t.h=HH+RH*t.cols.length+8;t.x=X0+t.c*CW;t.y=colY[t.c];colY[t.c]+=t.h+GAP;by[t.id]=t}
+const SW=X0*2+(COLT.length-1)*CW+W, SH=Math.max(...colY)+10;
+const svg=document.getElementById('erd');
+svg.setAttribute('viewBox',`0 0 ${SW} ${SH}`);
+let s='';
+COLT.forEach((n,i)=>{s+=`<rect class="colbg" x="${X0+i*CW-12}" y="14" width="${W+24}" height="${SH-24}" rx="8"/><text class="coltl" x="${X0+i*CW}" y="38">${esc(n)}</text>`});
+const rowY=(t,col)=>t.y+HH+RH*t.cols.findIndex(k=>k[0]===col)+RH/2+4;
+R.forEach(r=>{
+  const c=by[r[0]],p=by[r[2]];
+  const sy=rowY(c,r[1]),ey=p.y+HH/2;
+  let sx,ex,ds,de,k;
+  if(c.c===p.c){sx=ex=c.x;ds=de=-1;k=60}
+  else if(c.c<p.c){sx=c.x+W;ex=p.x;ds=1;de=-1;k=Math.max(40,(ex-sx)/2)}
+  else{sx=c.x;ex=p.x+W;ds=-1;de=1;k=Math.max(40,(sx-ex)/2)}
+  const sx2=sx+ds*16,ex2=ex+de*16;
+  let d=`M${sx} ${sy}H${sx2}C${sx2+ds*k} ${sy} ${ex2+de*k} ${ey} ${ex2} ${ey}H${ex}`;
+  d+=`M${sx+ds*12} ${sy}L${sx} ${sy-6}M${sx+ds*12} ${sy}L${sx} ${sy+6}M${sx+ds*14} ${sy-6}V${sy+6}`;
+  d+=`M${ex+de*6} ${ey-6}V${ey+6}`;
+  s+=`<g class="e" data-a="${c.id}" data-b="${p.id}"><path d="${d}"/><title>${esc(c.id+'.'+r[1]+' → '+p.id)}</title></g>`;
+});
+for(const t of T){
+  let b=`<g class="bx" data-id="${t.id}" tabindex="0" role="button" aria-label="${esc(t.id)}"><rect class="b" x="${t.x}" y="${t.y}" width="${W}" height="${t.h}" rx="5"/><rect class="h" x="${t.x}" y="${t.y}" width="${W}" height="${HH}" rx="5"/><rect class="h" x="${t.x}" y="${t.y+HH-6}" width="${W}" height="6"/>`;
+  b+=`<text class="hn" x="${t.x+10}" y="${t.y+20}">${esc(t.id)}</text><text class="hd" x="${t.x+W-10}" y="${t.y+19}" text-anchor="end">${esc(DOM[t.d])}</text>`;
+  t.cols.forEach((k,i)=>{const y=t.y+HH+RH*i+RH/2+8;const f=k[2].split(' ').filter(x=>/PK|FK|UK/.test(x));
+    b+=`<text class="k ${f[0]||''}" x="${t.x+10}" y="${y}">${esc(f.join('·'))}</text><text x="${t.x+52}" y="${y}">${esc(k[0])}${k[2].includes('N')?'?':''}</text><text class="ty" x="${t.x+W-10}" y="${y}" text-anchor="end">${esc(k[1])}</text>`});
+  s+=b+'</g>';
+}
+svg.innerHTML=s;
+
+const side=document.getElementById('side');
+const home=()=>{
+  const groups=Object.keys(DOM).map(d=>`<div class="grp">${esc(DOM[d])}</div><div class="chips">${T.filter(t=>t.d===d).map(t=>`<button data-go="${t.id}">${esc(t.id)}</button>`).join('')}</div>`).join('');
+  side.innerHTML=`<h2>Click a table for details</h2><p>The diagram lists every column; a column name followed by <code>?</code> can be null. Click a table to see, on the right, which requirement of the brief each column serves.</p><p class="small">Drag an empty area to pan; Esc clears the selection. The full write-up is doc/02-data-model.md.</p><h3>All 9 tables</h3>${groups}`;
+};
+const pick=id=>{
+  const t=by[id];if(!t)return;
+  svg.classList.add('sel');
+  const nb=new Set([id]);
+  svg.querySelectorAll('.e').forEach(e=>{const on=e.dataset.a===id||e.dataset.b===id;e.classList.toggle('on',on);if(on){nb.add(e.dataset.a);nb.add(e.dataset.b)}});
+  svg.querySelectorAll('.bx').forEach(b=>{b.classList.toggle('on',nb.has(b.dataset.id));b.classList.toggle('me',b.dataset.id===id)});
+  const out=R.filter(r=>r[0]===id).map(r=>`<li><code>${esc(r[1])}</code> → <a class="lk" data-go="${r[2]}">${esc(r[2])}</a></li>`);
+  const inn=R.filter(r=>r[2]===id).map(r=>`<li><a class="lk" data-go="${r[0]}">${esc(r[0])}</a>.<code>${esc(r[1])}</code> points here</li>`);
+  const tg=f=>f.split(' ').filter(Boolean).map(x=>x==='N'?'<span class="tag">null</span>':`<span class="tag ${x}">${x}</span>`).join('');
+  side.innerHTML=`<span class="dom">${esc(DOM[t.d])}</span><h2>${esc(t.id)}</h2><p>${esc(t.desc)}</p>
+  <h3>Columns (${t.cols.length})</h3><table class="stack"><thead><tr><th>Column / type</th><th>Constraints</th><th>Why</th></tr></thead><tbody>${t.cols.map(c=>`<tr><td><code>${esc(c[0])}</code><code class="ty">${esc(c[1])}</code></td><td>${tg(c[2])}</td><td>${esc(c[3])}</td></tr>`).join('')}</tbody></table>
+  ${t.uq.length?`<h3>Unique constraints</h3><ul>${t.uq.map(u=>`<li>${esc(u)}</li>`).join('')}</ul>`:''}
+  <h3>Relations</h3><ul>${[...out,...inn].join('')}</ul>
+  <p><button id="back">Back to the table list</button></p>`;
+};
+const clear=()=>{svg.classList.remove('sel');svg.querySelectorAll('.on,.me').forEach(n=>n.classList.remove('on','me'));home()};
+svg.addEventListener('click',e=>{const b=e.target.closest('.bx');if(b){pick(b.dataset.id);e.stopPropagation()}});
+svg.addEventListener('keydown',e=>{const b=e.target.closest('.bx');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(b.dataset.id)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')clear()});
+document.getElementById('clr').onclick=clear;
+
+const wrap=document.getElementById('wrap');
+let z=1;
+const setZ=v=>{z=Math.min(2,Math.max(.35,v));svg.style.width=Math.round(SW*z)+'px';svg.style.height=Math.round(SH*z)+'px'};
+const fit=()=>setZ((wrap.clientWidth-4)/SW);
+const goTo=id=>{const t=by[id];wrap.scrollTo({left:Math.max(0,(t.x-40)*z),top:Math.max(0,(t.y-40)*z),behavior:'smooth'})};
+side.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){pick(g.dataset.go);goTo(g.dataset.go)}else if(e.target.id==='back')clear()});
+document.getElementById('zi').onclick=()=>setZ(z*1.2);
+document.getElementById('zo').onclick=()=>setZ(z/1.2);
+document.getElementById('zf').onclick=fit;
+setZ(Math.max(.7,Math.min(1,(wrap.clientWidth-4)/SW)));
+let dr=null;
+wrap.addEventListener('pointerdown',e=>{if(e.target.closest('.bx')||e.pointerType!=='mouse')return;dr={x:e.clientX,y:e.clientY,l:wrap.scrollLeft,t:wrap.scrollTop};wrap.classList.add('drag')});
+addEventListener('pointermove',e=>{if(!dr)return;wrap.scrollLeft=dr.l-(e.clientX-dr.x);wrap.scrollTop=dr.t-(e.clientY-dr.y)});
+addEventListener('pointerup',()=>{if(dr){wrap.classList.remove('drag');dr=null}});
+wrap.addEventListener('click',e=>{if(e.target===svg)clear()});
+home();
+}
+</script>
+</body>
+</html>
